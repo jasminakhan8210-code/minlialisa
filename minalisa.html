@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minalisa - Custom Print & Engraving</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base Styles */
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #ff7e5f;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --whatsapp-green: #25D366;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        section {
+            padding: 5rem 0;
+        }
+        
+        h1, h2, h3, h4 {
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        h1 {
+            font-size: 3rem;
+        }
+        
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        h2:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--secondary);
+        }
+        
+        p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+        }
+        
+        /* WhatsApp Chat Widget */
+        .whatsapp-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .whatsapp-button {
+            width: 60px;
+            height: 60px;
+            background: var(--whatsapp-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .whatsapp-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(37, 211, 102, 0.6);
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+        
+        .whatsapp-chat {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: none;
+            transform: translateY(10px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .whatsapp-chat.active {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .chat-header {
+            background: var(--whatsapp-green);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        
+        .chat-header-info h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        .chat-header-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        .chat-body {
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .message-in {
+            background: #f1f1f1;
+            border-top-left-radius: 5px;
+            margin-right: auto;
+        }
+        
+        .message-out {
+            background: var(--whatsapp-green);
+            color: white;
+            border-top-right-radius: 5px;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .chat-footer {
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .quick-replies {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .quick-reply {
+            background: #f1f1f1;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 18px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        
+        .quick-reply:hover {
+            background: #e5e5e5;
+        }
+        
+        .whatsapp-link {
+            display: block;
+            background: var(--whatsapp-green);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .whatsapp-link:hover {
+            background: #128C7E;
+        }
+        
+        /* Language Switcher */
+        .lang-switcher {
+            position: relative;
+            margin-left: 2rem;
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .lang-options {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 10px 0;
+            min-width: 120px;
+            display: none;
+            z-index: 1001;
+        }
+        
+        .lang-options.show {
+            display: block;
+        }
+        
+        .lang-option {
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .lang-option:hover {
+            background: #f0f0f0;
+        }
+        
+        .lang-option.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Header Styles */
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+        
+        nav ul li {
+            margin-left: 2rem;
+        }
+        
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--secondary);
+        }
+        
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Cart Icon */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        /* Shopping Cart */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1002;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-sidebar.active {
+            right: 0;
+        }
+        
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .cart-items {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 5px;
+            margin-right: 1rem;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cart-item-price {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        
+        .quantity-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .quantity-input {
+            width: 40px;
+            text-align: center;
+            margin: 0 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 2px;
+        }
+        
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* Checkout Form */
+        .checkout-form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .checkout-form-container.active {
+            display: block;
+        }
+        
+        .payment-options {
+            margin: 2rem 0;
+        }
+        
+        .payment-option {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-option:hover {
+            border-color: var(--primary);
+        }
+        
+        .payment-option.selected {
+            border-color: var(--primary);
+            background: rgba(74, 111, 165, 0.05);
+        }
+        
+        .payment-option h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+        
+        .bank-details {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .bank-details.active {
+            display: block;
+        }
+        
+        .bank-details p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .order-summary {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.2rem;
+            border-top: 1px solid #ddd;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(74, 111, 165, 0.8), rgba(74, 111, 165, 0.9)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 10rem 0;
+            margin-top: 70px;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        /* Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .service-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .service-content {
+            padding: 1.5rem;
+        }
+        
+        .service-content h3 {
+            color: var(--primary);
+        }
+        
+        /* About Section */
+        .about {
+            background: var(--dark);
+            color: white;
+        }
+        
+        .about-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        
+        .about-img {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .about-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* Products Section */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-img {
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .product-content {
+            padding: 1.5rem;
+        }
+        
+        .product-content h3 {
+            color: var(--primary);
+        }
+        
+        .price {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+        }
+        
+        .add-to-cart {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--secondary);
+        }
+        
+        /* Contact Section */
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .contact-icon {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .contact-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+        
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-col h3 {
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-col ul {
+            list-style: none;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-col ul li a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-col ul li a:hover {
+            color: var(--secondary);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        /* Language-specific content */
+        .lang-content {
+            display: none;
+        }
+        
+        .lang-content.active {
+            display: block;
+        }
+        
+        /* Success Message */
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .success-message.active {
+            display: block;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .about-container,
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-img {
+                order: -1;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-sidebar {
+                width: 320px;
+            }
+            
+            .whatsapp-chat {
+                width: 280px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .hero {
+                padding: 7rem 0;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 1rem 0;
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            }
+            
+            nav ul.show {
+                display: flex;
+            }
+            
+            nav ul li {
+                margin: 0;
+                text-align: center;
+                padding: 0.8rem 0;
+            }
+            
+            .mobile-menu {
+                display: block;
+            }
+            
+            .lang-switcher {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+            
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .whatsapp-chat {
+                width: 90%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">Minali<span>sa</span></a>
+            <nav>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <ul>
+                    <li><a href="#home" data-key="nav.home">Startseite</a></li>
+                    <li><a href="#services" data-key="nav.services">Dienstleistungen</a></li>
+                    <li><a href="#about" data-key="nav.about">Über uns</a></li>
+                    <li><a href="#products" data-key="nav.products">Produkte</a></li>
+                    <li><a href="#contact" data-key="nav.contact">Kontakt</a></li>
+                    <li>
+                        <div class="cart-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-count">0</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="lang-switcher">
+                            <button class="lang-btn">
+                                <i class="fas fa-globe"></i>
+                                <span class="current-lang">DE</span>
+                            </button>
+                            <div class="lang-options">
+                                <div class="lang-option active" data-lang="de">Deutsch</div>
+                                <div class="lang-option" data-lang="en">English</div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar">
+        <div class="cart-header">
+            <h3 class="lang-content active" data-lang="de">Warenkorb</h3>
+            <h3 class="lang-content" data-lang="en">Shopping Cart</h3>
+            <button class="close-cart"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cart-items">
+            <!-- Cart items will be added here dynamically -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span class="lang-content active" data-lang="de">Gesamt:</span>
+                <span class="lang-content" data-lang="en">Total:</span>
+                <span class="total-price">€0.00</span>
+            </div>
+            <button class="checkout-btn lang-content active" data-lang="de">Zur Kasse</button>
+            <button class="checkout-btn lang-content" data-lang="en">Checkout</button>
+        </div>
+    </div>
+    <div class="overlay"></div>
+
+    <!-- WhatsApp Chat Widget -->
+    <div class="whatsapp-widget">
+        <div class="whatsapp-chat" id="whatsapp-chat">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <h4>Minalisa Support</h4>
+                    <p class="lang-content active" data-lang="de">Normalerweise innerhalb von 5 Minuten antwortet</p>
+                    <p class="lang-content" data-lang="en">Typically replies within 5 minutes</p>
+                </div>
+            </div>
+            <div class="chat-body">
+                <div class="chat-message message-in">
+                    <p class="lang-content active" data-lang="de">Hallo! 👋 Wie können wir Ihnen helfen?</p>
+                    <p class="lang-content" data-lang="en">Hello! 👋 How can we help you?</p>
+                </div>
+            </div>
+            <div class="chat-footer">
+                <div class="quick-replies">
+                    <button class="quick-reply" data-reply="product-info">
+                        <span class="lang-content active" data-lang="de">📋 Informationen zu Produkten</span>
+                        <span class="lang-content" data-lang="en">📋 Product Information</span>
+                    </button>
+                    <button class="quick-reply" data-reply="custom-order">
+                        <span class="lang-content active" data-lang="de">🎨 Benutzerdefinierte Bestellung</span>
+                        <span class="lang-content" data-lang="en">🎨 Custom Order</span>
+                    </button>
+                    <button class="quick-reply" data-reply="shipping-info">
+                        <span class="lang-content active" data-lang="de">🚚 Versandinformationen</span>
+                        <span class="lang-content" data-lang="en">🚚 Shipping Information</span>
+                    </button>
+                    <button class="quick-reply" data-reply="other">
+                        <span class="lang-content active" data-lang="de">💬 Andere Frage</span>
+                        <span class="lang-content" data-lang="en">💬 Other Question</span>
+                    </button>
+                </div>
+                <a href="https://wa.me/4917687824122?text=Hallo%20Minalisa%2C%20ich%20habe%20eine%20Frage" class="whatsapp-link" target="_blank">
+                    <span class="lang-content active" data-lang="de">💬 Bei WhatsApp öffnen</span>
+                    <span class="lang-content" data-lang="en">💬 Open in WhatsApp</span>
+                </a>
+            </div>
+        </div>
+        <div class="whatsapp-button" id="whatsapp-button">
+            <i class="fab fa-whatsapp"></i>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <!-- German Content -->
+            <div class="lang-content active" data-lang="de">
+                <h1>Maßgeschneiderte Kreationen nur für Sie</h1>
+                <p>Minalisa bietet hochwertige Print-on-Demand T-Shirts, exquisite Holzbearbeitung, handgefertigte Kerzen und wunderschöne Stickarbeiten. Personalisieren Sie Ihre Produkte mit unseren qualitativ hochwertigen Individualisierungsdienstleistungen.</p>
+                <a href="#products" class="btn">Produkte entdecken</a>
+                <a href="#contact" class="btn btn-secondary">Kontakt aufnehmen</a>
+            </div>
+            
+            <!-- English Content -->
+            <div class="lang-content" data-lang="en">
+                <h1>Custom Creations Made Just For You</h1>
+                <p>Minalisa offers premium print-on-demand t-shirts, exquisite wood engravings, handcrafted candles, and beautiful embroidery. Personalize your products with our high-quality customization services.</p>
+                <a href="#products" class="btn">Explore Products</a>
+                <a href="#contact" class="btn btn-secondary">Get In Touch</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services">
+        <div class="container">
+            <!-- German Title -->
+            <h2 class="lang-content active" data-lang="de">Unsere Dienstleistungen</h2>
+            <!-- English Title -->
+            <h2 class="lang-content" data-lang="en">Our Services</h2>
+            
+            <div class="services-grid">
+                <!-- Service 1 -->
+                <div class="service-card">
+                    <div class="service-img" style="background-image: url('https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="service-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Print-on-Demand T-Shirts</h3>
+                            <p>Hochwertige bedruckte T-Shirts mit Ihren Designs. Wir verwenden Premium-Materialien und Drucktechniken für langlebige Ergebnisse.</p>
+                            <a href="#products" class="btn">Produkte ansehen</a>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Print on Demand T-Shirts</h3>
+                            <p>High-quality custom t-shirts with your designs. We use premium materials and printing techniques for lasting results.</p>
+                            <a href="#products" class="btn">View Products</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="service-card">
+                    <div class="service-img" style="background-image: url('https://images.unsplash.com/photo-1596555222135-1df6b6a23634?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="service-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Holzgravur</h3>
+                            <p>Wunderschön gravierte Holzprodukte mit kunstvollen Designs. Perfekt für personalisierte Geschenke und Wohnaccessoires.</p>
+                            <a href="#products" class="btn">Produkte ansehen</a>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Wood Engraving</h3>
+                            <p>Beautifully engraved wood products with intricate designs. Perfect for personalized gifts and home decor.</p>
+                            <a href="#products" class="btn">View Products</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service 3 -->
+                <div class="service-card">
+                    <div class="service-img" style="background-image: url('https://images.unsplash.com/photo-1608514915316-6b0141d3e18f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="service-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Kerzenherstellung</h3>
+                            <p>Handgegossene Kerzen mit Premium-Wachs und Düften. Passen Sie Düfte, Farben und Verpackung für jeden Anlass an.</p>
+                            <a href="#products" class="btn">Produkte ansehen</a>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Candle Making</h3>
+                            <p>Hand-poured candles with premium wax and fragrances. Customize scents, colors, and packaging for any occasion.</p>
+                            <a href="#products" class="btn">View Products</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service 4 -->
+                <div class="service-card">
+                    <div class="service-img" style="background-image: url('https://images.unsplash.com/photo-1618354691373-d851c5c3a990?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="service-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Stickerei</h3>
+                            <p>Professionelle Stickdienstleistungen für Kleidung, Accessoires und mehr. Verleihen Sie Ihren Produkten eine persönliche Note mit individueller Stickerei.</p>
+                            <a href="#products" class="btn">Produkte ansehen</a>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Embroidery</h3>
+                            <p>Expert embroidery services for clothing, accessories, and more. Add a personal touch with custom stitching.</p>
+                            <a href="#products" class="btn">View Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products">
+        <div class="container">
+            <!-- German Title -->
+            <h2 class="lang-content active" data-lang="de">Unsere Produkte</h2>
+            <!-- English Title -->
+            <h2 class="lang-content" data-lang="en">Our Products</h2>
+            
+            <div class="products-grid">
+                <!-- Product 1 -->
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="product-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Individuelles T-Shirt</h3>
+                            <p>Premium-Baumwoll-T-Shirt mit Ihrem individuellen Design, bedruckt mit umweltfreundlichen Farben.</p>
+                            <div class="price">19,99 €</div>
+                            <button class="add-to-cart" data-id="1" data-name="Individuelles T-Shirt" data-price="19.99" data-image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">In den Warenkorb</button>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Custom T-Shirt</h3>
+                            <p>Premium cotton t-shirt with your custom design printed using eco-friendly inks.</p>
+                            <div class="price">€19.99</div>
+                            <button class="add-to-cart" data-id="1" data-name="Custom T-Shirt" data-price="19.99" data-image="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1596555222135-1df6b6a23634?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="product-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Gravierte Holztafel</h3>
+                            <p>Wunderschön gravierte Holztafel, perfekt zum Verewigen besonderer Momente.</p>
+                            <div class="price">24,99 €</div>
+                            <button class="add-to-cart" data-id="2" data-name="Gravierte Holztafel" data-price="24.99" data-image="https://images.unsplash.com/photo-1596555222135-1df6b6a23634?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">In den Warenkorb</button>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Engraved Wood Plaque</h3>
+                            <p>Beautifully engraved wooden plaque perfect for commemorating special moments.</p>
+                            <div class="price">€24.99</div>
+                            <button class="add-to-cart" data-id="2" data-name="Engraved Wood Plaque" data-price="24.99" data-image="https://images.unsplash.com/photo-1596555222135-1df6b6a23634?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1608514915316-6b0141d3e18f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="product-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Duftende Soja-Kerze</h3>
+                            <p>Handgegossene Soja-Kerze mit Premium-Düften und individuellen Etikettenoptionen.</p>
+                            <div class="price">14,99 €</div>
+                            <button class="add-to-cart" data-id="3" data-name="Duftende Soja-Kerze" data-price="14.99" data-image="https://images.unsplash.com/photo-1608514915316-6b0141d3e18f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">In den Warenkorb</button>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Scented Soy Candle</h3>
+                            <p>Hand-poured soy candle with premium fragrances and custom labeling options.</p>
+                            <div class="price">€14.99</div>
+                            <button class="add-to-cart" data-id="3" data-name="Scented Soy Candle" data-price="14.99" data-image="https://images.unsplash.com/photo-1608514915316-6b0141d3e18f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="product-card">
+                    <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1618354691373-d851c5c3a990?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="product-content">
+                        <!-- German Content -->
+                        <div class="lang-content active" data-lang="de">
+                            <h3>Besticktes Polo-Shirt</h3>
+                            <p>Hochwertiges Polo-Shirt mit individueller Bestickung für einen professionellen Look.</p>
+                            <div class="price">29,99 €</div>
+                            <button class="add-to-cart" data-id="4" data-name="Besticktes Polo-Shirt" data-price="29.99" data-image="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">In den Warenkorb</button>
+                        </div>
+                        <!-- English Content -->
+                        <div class="lang-content" data-lang="en">
+                            <h3>Embroidered Polo Shirt</h3>
+                            <p>High-quality polo shirt with custom embroidery for a professional look.</p>
+                            <div class="price">€29.99</div>
+                            <button class="add-to-cart" data-id="4" data-name="Embroidered Polo Shirt" data-price="29.99" data-image="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <!-- German Title -->
+            <h2 class="lang-content active" data-lang="de">Über Minalisa</h2>
+            <!-- English Title -->
+            <h2 class="lang-content" data-lang="en">About Minalisa</h2>
+            
+            <div class="about-container">
+                <div class="about-content">
+                    <!-- German Content -->
+                    <div class="lang-content active" data-lang="de">
+                        <p>Minalisa ist ein familiengeführtes Unternehmen mit Sitz in Fürth, Deutschland, das sich auf kundenspezifische Print-on-Demand-Produkte und handgefertigte Artikel spezialisiert hat. Mit jahrelanger Erfahrung in der Branche sind wir stolz darauf, hochwertige, personalisierte Produkte zu liefern, die die Erwartungen unserer Kunden übertreffen.</p>
+                        <p>Unsere Mission ist es, Einzelpersonen und Unternehmen zu helfen, ihre Kreativität durch maßgeschneiderte Produkte auszudrücken. Egal, ob Sie Markenartikel für Ihr Unternehmen, einzigartige Geschenke für besondere Anlässe oder personalisierte Artikel für sich selbst benötigen - wir haben die Lösung für Sie.</p>
+                        <p>Wir verwenden modernste Geräte und hochwertige Materialien, um sicherzustellen, dass jedes von uns hergestellte Produkt den höchsten Qualitäts- und Haltbarkeitsstandards entspricht.</p>
+                        <a href="#contact" class="btn">Kontaktieren Sie uns</a>
+                    </div>
+                    <!-- English Content -->
+                    <div class="lang-content" data-lang="en">
+                        <p>Minalisa is a family-owned business based in Fürth, Germany, specializing in custom print-on-demand products and handcrafted items. With years of experience in the industry, we take pride in delivering high-quality, personalized products that exceed our customers' expectations.</p>
+                        <p>Our mission is to help individuals and businesses express their creativity through custom-made products. Whether you need branded merchandise for your company, unique gifts for special occasions, or personalized items for yourself, we've got you covered.</p>
+                        <p>We use state-of-the-art equipment and premium materials to ensure that every product we create meets the highest standards of quality and durability.</p>
+                        <a href="#contact" class="btn">Contact Us</a>
+                    </div>
+                </div>
+                <div class="about-img">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Minalisa Workshop">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Checkout Section -->
+    <section id="checkout" style="display: none;">
+        <div class="container">
+            <!-- German Title -->
+            <h2 class="lang-content active" data-lang="de">Bestellung abschließen</h2>
+            <!-- English Title -->
+            <h2 class="lang-content" data-lang="en">Complete Your Order</h2>
+            
+            <div class="checkout-form-container" id="checkout-form">
+                <div class="success-message" id="success-message">
+                    <!-- Success message will be shown here -->
+                </div>
+                
+                <form id="customer-info-form">
+                    <div class="form-group">
+                        <h3 class="lang-content active" data-lang="de">Persönliche Informationen</h3>
+                        <h3 class="lang-content" data-lang="en">Personal Information</h3>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="lang-content active" data-lang="de">Vorname</label>
+                            <label class="lang-content" data-lang="en">First Name</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="lang-content active" data-lang="de">Nachname</label>
+                            <label class="lang-content" data-lang="en">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="lang-content active" data-lang="de">E-Mail-Adresse</label>
+                        <label class="lang-content" data-lang="en">Email Address</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="lang-content active" data-lang="de">Telefonnummer</label>
+                        <label class="lang-content" data-lang="en">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <h3 class="lang-content active" data-lang="de">Lieferadresse</h3>
+                        <h3 class="lang-content" data-lang="en">Shipping Address</h3>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="lang-content active" data-lang="de">Straße und Hausnummer</label>
+                        <label class="lang-content" data-lang="en">Street Address</label>
+                        <input type="text" name="address" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="lang-content active" data-lang="de">Postleitzahl</label>
+                            <label class="lang-content" data-lang="en">ZIP Code</label>
+                            <input type="text" name="zip" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="lang-content active" data-lang="de">Stadt</label>
+                            <label class="lang-content" data-lang="en">City</label>
+                            <input type="text" name="city" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="lang-content active" data-lang="de">Land</label>
+                        <label class="lang-content" data-lang="en">Country</label>
+                        <select name="country" class="form-control" required>
+                            <option value="DE">Deutschland</option>
+                            <option value="AT">Österreich</option>
+                            <option value="CH">Schweiz</option>
+                            <option value="other">Anderes Land / Other Country</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <h3 class="lang-content active" data-lang="de">Zahlungsmethode</h3>
+                        <h3 class="lang-content" data-lang="en">Payment Method</h3>
+                    </div>
+                    
+                    <div class="payment-options">
+                        <div class="payment-option" data-method="bank-transfer">
+                            <h4><i class="fas fa-university"></i> 
+                                <span class="lang-content active" data-lang="de">Banküberweisung</span>
+                                <span class="lang-content" data-lang="en">Bank Transfer</span>
+                            </h4>
+                            <div class="bank-details">
+                                <p><strong>Kontoinhaber / Account Holder:</strong> Minalisa</p>
+                                <p><strong>IBAN:</strong> DE89 3704 0044 0532 0130 00</p>
+                                <p><strong>BIC:</strong> COBADEFFXXX</p>
+                                <p><strong>Bank:</strong> Commerzbank AG</p>
+                                <p><strong>Verwendungszweck / Reference:</strong> <span id="order-reference">Bestellung #</span></p>
+                                
+                                <p class="lang-content active" data-lang="de" style="margin-top: 1rem; font-style: italic;">
+                                    Nachdem Sie die Überweisung getätigt haben, senden Sie uns bitte eine Bestätigung an minali0782@gmail.com
+                                </p>
+                                <p class="lang-content" data-lang="en" style="margin-top: 1rem; font-style: italic;">
+                                    After making the transfer, please send us a confirmation to minali0782@gmail.com
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h4 class="lang-content active" data-lang="de">Bestellübersicht</h4>
+                        <h4 class="lang-content" data-lang="en">Order Summary</h4>
+                        <div id="checkout-items">
+                            <!-- Order items will be populated here -->
+                        </div>
+                        <div class="summary-total">
+                            <span class="lang-content active" data-lang="de">Gesamt:</span>
+                            <span class="lang-content" data-lang="en">Total:</span>
+                            <span id="checkout-total">€0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <button type="submit" class="btn" style="width: 100%;">
+                            <span class="lang-content active" data-lang="de">Bestellung bestätigen</span>
+                            <span class="lang-content" data-lang="en">Confirm Order</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="container">
+            <!-- German Title -->
+            <h2 class="lang-content active" data-lang="de">Kontaktieren Sie uns</h2>
+            <!-- English Title -->
+            <h2 class="lang-content" data-lang="en">Get In Touch</h2>
+            
+            <div class="contact-container">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <!-- German Content -->
+                            <div class="lang-content active" data-lang="de">
+                                <h3>Unsere Adresse</h3>
+                                <p>Am grünerpark 20a, 90766 Fürth, Deutschland</p>
+                            </div>
+                            <!-- English Content -->
+                            <div class="lang-content" data-lang="en">
+                                <h3>Our Location</h3>
+                                <p>Am grünerpark 20a, 90766 Fürth, Germany</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <!-- German Content -->
+                            <div class="lang-content active" data-lang="de">
+                                <h3>Telefonnummer</h3>
+                                <p>+49 176 87824122</p>
+                            </div>
+                            <!-- English Content -->
+                            <div class="lang-content" data-lang="en">
+                                <h3>Phone Number</h3>
+                                <p>+49 176 87824122</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <!-- German Content -->
+                            <div class="lang-content active" data-lang="de">
+                                <h3>E-Mail-Adresse</h3>
+                                <p>minali0782@gmail.com</p>
+                            </div>
+                            <!-- English Content -->
+                            <div class="lang-content" data-lang="en">
+                                <h3>Email Address</h3>
+                                <p>minali0782@gmail.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <!-- German Content -->
+                            <div class="lang-content active" data-lang="de">
+                                <h3>Öffnungszeiten</h3>
+                                <p>Montag - Freitag: 9:00 - 18:00<br>Samstag: 10:00 - 14:00</p>
+                            </div>
+                            <!-- English Content -->
+                            <div class="lang-content" data-lang="en">
+                                <h3>Working Hours</h3>
+                                <p>Monday - Friday: 9:00 - 18:00<br>Saturday: 10:00 - 14:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <!-- German Form -->
+                    <form id="contactForm" class="lang-content active" data-lang="de">
+                        <div class="form-group">
+                            <label for="name">Ihr Name</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Ihre E-Mail</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Betreff</label>
+                            <input type="text" id="subject" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Ihre Nachricht</label>
+                            <textarea id="message" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Nachricht senden</button>
+                    </form>
+                    
+                    <!-- English Form -->
+                    <form id="contactFormEn" class="lang-content" data-lang="en">
+                        <div class="form-group">
+                            <label for="nameEn">Your Name</label>
+                            <input type="text" id="nameEn" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="emailEn">Your Email</label>
+                            <input type="email" id="emailEn" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subjectEn">Subject</label>
+                            <input type="text" id="subjectEn" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="messageEn">Your Message</label>
+                            <textarea id="messageEn" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-col">
+                    <!-- German Content -->
+                    <div class="lang-content active" data-lang="de">
+                        <h3>Minalisa</h3>
+                        <p>Erstellung individueller Produkte, die Ihre Geschichte erzählen. Premium-Qualität mit persönlicher Note.</p>
+                    </div>
+                    <!-- English Content -->
+                    <div class="lang-content" data-lang="en">
+                        <h3>Minalisa</h3>
+                        <p>Creating custom products that tell your story. Premium quality with personalized touch.</p>
+                    </div>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <!-- German Content -->
+                    <div class="lang-content active" data-lang="de">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="#home">Startseite</a></li>
+                            <li><a href="#services">Dienstleistungen</a></li>
+                            <li><a href="#about">Über uns</a></li>
+                            <li><a href="#products">Produkte</a></li>
+                            <li><a href="#contact">Kontakt</a></li>
+                        </ul>
+                    </div>
+                    <!-- English Content -->
+                    <div class="lang-content" data-lang="en">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="#home">Home</a></li>
+                            <li><a href="#services">Services</a></li>
+                            <li><a href="#about">About Us</a></li>
+                            <li><a href="#products">Products</a></li>
+                            <li><a href="#contact">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <!-- German Content -->
+                    <div class="lang-content active" data-lang="de">
+                        <h3>Unsere Dienstleistungen</h3>
+                        <ul>
+                            <li><a href="#services">Print-on-Demand T-Shirts</a></li>
+                            <li><a href="#services">Holzgravur</a></li>
+                            <li><a href="#services">Kerzenherstellung</a></li>
+                            <li><a href="#services">Stickerei</a></li>
+                        </ul>
+                    </div>
+                    <!-- English Content -->
+                    <div class="lang-content" data-lang="en">
+                        <h3>Our Services</h3>
+                        <ul>
+                            <li><a href="#services">Print on Demand T-Shirts</a></li>
+                            <li><a href="#services">Wood Engraving</a></li>
+                            <li><a href="#services">Candle Making</a></li>
+                            <li><a href="#services">Embroidery</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <!-- German Content -->
+                    <div class="lang-content active" data-lang="de">
+                        <h3>Kontaktinformation</h3>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt"></i> Am grünerpark 20a, 90766 Fürth, Deutschland</li>
+                            <li><i class="fas fa-phone"></i> +49 176 87824122</li>
+                            <li><i class="fas fa-envelope"></i> minali0782@gmail.com</li>
+                        </ul>
+                    </div>
+                    <!-- English Content -->
+                    <div class="lang-content" data-lang="en">
+                        <h3>Contact Info</h3>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt"></i> Am grünerpark 20a, 90766 Fürth, Germany</li>
+                            <li><i class="fas fa-phone"></i> +49 176 87824122</li>
+                            <li><i class="fas fa-envelope"></i> minali0782@gmail.com</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Minalisa. Alle Rechte vorbehalten. | &copy; 2023 Minalisa. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // WhatsApp Chat Functionality
+        const whatsappButton = document.getElementById('whatsapp-button');
+        const whatsappChat = document.getElementById('whatsapp-chat');
+        let chatOpen = false;
+        
+        // Toggle chat window
+        whatsappButton.addEventListener('click', function() {
+            chatOpen = !chatOpen;
+            if (chatOpen) {
+                whatsappChat.classList.add('active');
+            } else {
+                whatsappChat.classList.remove('active');
+            }
+        });
+        
+        // Close chat when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!whatsappButton.contains(event.target) && !whatsappChat.contains(event.target)) {
+                whatsappChat.classList.remove('active');
+                chatOpen = false;
+            }
+        });
+        
+        // Quick reply buttons
+        document.querySelectorAll('.quick-reply').forEach(button => {
+            button.addEventListener('click', function() {
+                const replyType = this.getAttribute('data-reply');
+                const currentLang = document.querySelector('.current-lang').textContent;
+                let message = '';
+                
+                switch(replyType) {
+                    case 'product-info':
+                        message = currentLang === 'DE' 
+                            ? 'Ich habe eine Frage zu Ihren Produkten.' 
+                            : 'I have a question about your products.';
+                        break;
+                    case 'custom-order':
+                        message = currentLang === 'DE'
+                            ? 'Ich möchte eine individuelle Bestellung aufgeben.'
+                            : 'I would like to place a custom order.';
+                        break;
+                    case 'shipping-info':
+                        message = currentLang === 'DE'
+                            ? 'Ich habe eine Frage zum Versand.'
+                            : 'I have a question about shipping.';
+                        break;
+                    case 'other':
+                        message = currentLang === 'DE'
+                            ? 'Ich habe eine andere Frage.'
+                            : 'I have another question.';
+                        break;
+                }
+                
+                // Add user message to chat
+                addMessageToChat(message, 'out');
+                
+                // Auto-reply after a short delay
+                setTimeout(() => {
+                    const autoReply = currentLang === 'DE'
+                        ? 'Vielen Dank für Ihre Nachricht! Bitte klicken Sie auf "Bei WhatsApp öffnen", um direkt mit uns zu chatten.'
+                        : 'Thank you for your message! Please click "Open in WhatsApp" to chat with us directly.';
+                    addMessageToChat(autoReply, 'in');
+                }, 1000);
+            });
+        });
+        
+        function addMessageToChat(message, type) {
+            const chatBody = document.querySelector('.chat-body');
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('chat-message', `message-${type}`);
+            messageElement.innerHTML = `<p>${message}</p>`;
+            chatBody.appendChild(messageElement);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+        
+        // Language Switching
+        document.querySelector('.lang-btn').addEventListener('click', function() {
+            document.querySelector('.lang-options').classList.toggle('show');
+        });
+        
+        document.querySelectorAll('.lang-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                switchLanguage(lang);
+                document.querySelector('.lang-options').classList.remove('show');
+                document.querySelector('.current-lang').textContent = lang.toUpperCase();
+                
+                // Update active class on options
+                document.querySelectorAll('.lang-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        function switchLanguage(lang) {
+            // Hide all language content
+            document.querySelectorAll('.lang-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show content for selected language
+            document.querySelectorAll(`.lang-content[data-lang="${lang}"]`).forEach(content => {
+                content.classList.add('active');
+            });
+            
+            // Update navigation text based on language
+            if (lang === 'de') {
+                document.querySelector('html').setAttribute('lang', 'de');
+            } else {
+                document.querySelector('html').setAttribute('lang', 'en');
+            }
+        }
+        
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu').addEventListener('click', function() {
+            document.querySelector('nav ul').classList.toggle('show');
+        });
+        
+        // Smooth Scrolling for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu after clicking a link
+                    document.querySelector('nav ul').classList.remove('show');
+                }
+            });
+        });
+        
+        // Shopping Cart Functionality
+        let cart = [];
+        const cartIcon = document.querySelector('.cart-icon');
+        const cartSidebar = document.querySelector('.cart-sidebar');
+        const overlay = document.querySelector('.overlay');
+        const closeCart = document.querySelector('.close-cart');
+        const cartItems = document.querySelector('.cart-items');
+        const cartCount = document.querySelector('.cart-count');
+        const totalPrice = document.querySelector('.total-price');
+        const checkoutBtn = document.querySelector('.checkout-btn');
+        
+        // Open cart
+        cartIcon.addEventListener('click', () => {
+            cartSidebar.classList.add('active');
+            overlay.classList.add('active');
+        });
+        
+        // Close cart
+        closeCart.addEventListener('click', () => {
+            cartSidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+        
+        overlay.addEventListener('click', () => {
+            cartSidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+        
+        // Add to cart functionality
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                const image = this.getAttribute('data-image');
+                
+                addToCart(id, name, price, image);
+            });
+        });
+        
+        function addToCart(id, name, price, image) {
+            // Check if item already in cart
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id,
+                    name,
+                    price,
+                    image,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            
+            // Show cart sidebar
+            cartSidebar.classList.add('active');
+            overlay.classList.add('active');
+        }
+        
+        function updateCart() {
+            // Update cart count
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Update cart items
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.classList.add('empty-cart');
+                emptyMessage.innerHTML = `
+                    <div class="lang-content active" data-lang="de" style="text-align: center; padding: 2rem;">Ihr Warenkorb ist leer</div>
+                    <div class="lang-content" data-lang="en" style="text-align: center; padding: 2rem;">Your cart is empty</div>
+                `;
+                cartItems.appendChild(emptyMessage);
+            } else {
+                cart.forEach(item => {
+                    const cartItem = document.createElement('div');
+                    cartItem.classList.add('cart-item');
+                    cartItem.innerHTML = `
+                        <div class="cart-item-img" style="background-image: url('${item.image}')"></div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">€${item.price.toFixed(2)}</div>
+                            <div class="cart-item-quantity">
+                                <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
+                                <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                            </div>
+                            <button class="remove-item" data-id="${item.id}">
+                                <span class="lang-content active" data-lang="de">Entfernen</span>
+                                <span class="lang-content" data-lang="en">Remove</span>
+                            </button>
+                        </div>
+                    `;
+                    cartItems.appendChild(cartItem);
+                });
+            }
+            
+            // Update total price
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            totalPrice.textContent = `€${total.toFixed(2)}`;
+            
+            // Add event listeners to quantity buttons
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    updateQuantity(id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    updateQuantity(id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    const id = this.getAttribute('data-id');
+                    const quantity = parseInt(this.value);
+                    if (quantity < 1) this.value = 1;
+                    setQuantity(id, quantity);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    removeFromCart(id);
+                });
+            });
+        }
+        
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity < 1) item.quantity = 1;
+                updateCart();
+            }
+        }
+        
+        function setQuantity(id, quantity) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity = quantity;
+                updateCart();
+            }
+        }
+        
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+        
+        // Checkout functionality
+        checkoutBtn.addEventListener('click', function() {
+            if (cart.length === 0) {
+                const currentLang = document.querySelector('.current-lang').textContent;
+                if (currentLang === 'DE') {
+                    alert('Ihr Warenkorb ist leer');
+                } else {
+                    alert('Your cart is empty');
+                }
+                return;
+            }
+            
+            // Show checkout section
+            document.getElementById('checkout').style.display = 'block';
+            document.querySelector('.cart-sidebar').classList.remove('active');
+            document.querySelector('.overlay').classList.remove('active');
+            
+            // Scroll to checkout
+            window.scrollTo({
+                top: document.getElementById('checkout').offsetTop - 70,
+                behavior: 'smooth'
+            });
+            
+            // Update checkout summary
+            updateCheckoutSummary();
+            
+            // Generate order reference
+            const orderRef = 'MN' + Date.now().toString().slice(-6);
+            document.getElementById('order-reference').textContent = orderRef;
+        });
+        
+        function updateCheckoutSummary() {
+            const checkoutItems = document.getElementById('checkout-items');
+            const checkoutTotal = document.getElementById('checkout-total');
+            
+            checkoutItems.innerHTML = '';
+            
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('summary-item');
+                itemElement.innerHTML = `
+                    <span>${item.name} x ${item.quantity}</span>
+                    <span>€${itemTotal.toFixed(2)}</span>
+                `;
+                checkoutItems.appendChild(itemElement);
+            });
+            
+            checkoutTotal.textContent = `€${total.toFixed(2)}`;
+        }
+        
+        // Payment method selection
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.payment-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    opt.querySelector('.bank-details')?.classList.remove('active');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Show bank details if bank transfer selected
+                if (this.getAttribute('data-method') === 'bank-transfer') {
+                    this.querySelector('.bank-details').classList.add('active');
+                }
+            });
+        });
+        
+        // Order form submission
+        document.getElementById('customer-info-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check if payment method is selected
+            const selectedPayment = document.querySelector('.payment-option.selected');
+            if (!selectedPayment) {
+                const currentLang = document.querySelector('.current-lang').textContent;
+                if (currentLang === 'DE') {
+                    alert('Bitte wählen Sie eine Zahlungsmethode aus');
+                } else {
+                    alert('Please select a payment method');
+                }
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const orderData = {
+                customer: {
+                    first_name: formData.get('first_name'),
+                    last_name: formData.get('last_name'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone'),
+                    address: formData.get('address'),
+                    zip: formData.get('zip'),
+                    city: formData.get('city'),
+                    country: formData.get('country')
+                },
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2),
+                payment_method: selectedPayment.getAttribute('data-method'),
+                order_reference: document.getElementById('order-reference').textContent,
+                order_date: new Date().toISOString()
+            };
+            
+            // Process order (in a real app, this would send to a server)
+            processOrder(orderData);
+        });
+        
+        function processOrder(orderData) {
+            // In a real application, this would send data to a server
+            // For this demo, we'll simulate the process
+            
+            // Generate order confirmation email content
+            const orderSummary = generateOrderSummary(orderData);
+            const customerEmailContent = generateCustomerEmail(orderData, orderSummary);
+            const adminEmailContent = generateAdminEmail(orderData, orderSummary);
+            
+            // Show success message
+            const successMessage = document.getElementById('success-message');
+            const currentLang = document.querySelector('.current-lang').textContent;
+            
+            if (currentLang === 'DE') {
+                successMessage.innerHTML = `
+                    <h4><i class="fas fa-check-circle"></i> Bestellung erfolgreich!</h4>
+                    <p>Vielen Dank für Ihre Bestellung, ${orderData.customer.first_name}!</p>
+                    <p>Eine Bestätigungs-E-Mail wurde an ${orderData.customer.email} gesendet.</p>
+                    <p><strong>Bestellnummer:</strong> ${orderData.order_reference}</p>
+                    <p><strong>Gesamtbetrag:</strong> €${orderData.total}</p>
+                    <p>Bitte überweisen Sie den Betrag auf unser Bankkonto und senden Sie uns eine Bestätigung an minali0782@gmail.com</p>
+                `;
+            } else {
+                successMessage.innerHTML = `
+                    <h4><i class="fas fa-check-circle"></i> Order Successful!</h4>
+                    <p>Thank you for your order, ${orderData.customer.first_name}!</p>
+                    <p>A confirmation email has been sent to ${orderData.customer.email}.</p>
+                    <p><strong>Order Number:</strong> ${orderData.order_reference}</p>
+                    <p><strong>Total Amount:</strong> €${orderData.total}</p>
+                    <p>Please transfer the amount to our bank account and send us a confirmation to minali0782@gmail.com</p>
+                `;
+            }
+            
+            successMessage.classList.add('active');
+            
+            // Scroll to success message
+            successMessage.scrollIntoView({ behavior: 'smooth' });
+            
+            // Clear cart
+            cart = [];
+            updateCart();
+            
+            // Reset form
+            document.getElementById('customer-info-form').reset();
+            
+            // In a real application, you would send emails here
+            // For this demo, we'll just log the email content
+            console.log('Customer Email:', customerEmailContent);
+            console.log('Admin Email:', adminEmailContent);
+            
+            // Show alert about email (since we can't actually send emails from frontend)
+            setTimeout(() => {
+                if (currentLang === 'DE') {
+                    alert('HINWEIS: In einer echten Anwendung würden jetzt E-Mails an Sie und den Kunden gesendet. Bitte überprüfen Sie Ihre E-Mails manuell.');
+                } else {
+                    alert('NOTE: In a real application, emails would now be sent to you and the customer. Please check your emails manually.');
+                }
+            }, 1000);
+        }
+        
+        function generateOrderSummary(orderData) {
+            let summary = '';
+            orderData.items.forEach(item => {
+                summary += `${item.name} - ${item.quantity} x €${item.price} = €${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+            summary += `Gesamt: €${orderData.total}`;
+            return summary;
+        }
+        
+        function generateCustomerEmail(orderData, orderSummary) {
+            const currentLang = document.querySelector('.current-lang').textContent;
+            
+            if (currentLang === 'DE') {
+                return `
+                    Betreff: Bestellbestätigung - Minalisa
+
+                    Sehr geehrte/r ${orderData.customer.first_name} ${orderData.customer.last_name},
+
+                    Vielen Dank für Ihre Bestellung bei Minalisa!
+
+                    Bestellnummer: ${orderData.order_reference}
+                    Bestelldatum: ${new Date(orderData.order_date).toLocaleDateString('de-DE')}
+
+                    Bestellübersicht:
+                    ${orderSummary}
+
+                    Lieferadresse:
+                    ${orderData.customer.first_name} ${orderData.customer.last_name}
+                    ${orderData.customer.address}
+                    ${orderData.customer.zip} ${orderData.customer.city}
+                    ${orderData.customer.country}
+
+                    Zahlungsmethode: Banküberweisung
+
+                    Bitte überweisen Sie den Gesamtbetrag von €${orderData.total} auf folgendes Konto:
+
+                    Kontoinhaber: Minalisa
+                    IBAN: DE89 3704 0044 0532 0130 00
+                    BIC: COBADEFFXXX
+                    Bank: Commerzbank AG
+                    Verwendungszweck: ${orderData.order_reference}
+
+                    Sobald die Zahlung bei uns eingegangen ist, werden wir Ihre Bestellung bearbeiten.
+
+                    Mit freundlichen Grüßen,
+                    Ihr Minalisa Team
+
+                    Minalisa
+                    Am grünerpark 20a
+                    90766 Fürth, Deutschland
+                    Tel: +49 176 87824122
+                    Email: minali0782@gmail.com
+                `;
+            } else {
+                return `
+                    Subject: Order Confirmation - Minalisa
+
+                    Dear ${orderData.customer.first_name} ${orderData.customer.last_name},
+
+                    Thank you for your order with Minalisa!
+
+                    Order Number: ${orderData.order_reference}
+                    Order Date: ${new Date(orderData.order_date).toLocaleDateString('en-US')}
+
+                    Order Summary:
+                    ${orderSummary}
+
+                    Shipping Address:
+                    ${orderData.customer.first_name} ${orderData.customer.last_name}
+                    ${orderData.customer.address}
+                    ${orderData.customer.zip} ${orderData.customer.city}
+                    ${orderData.customer.country}
+
+                    Payment Method: Bank Transfer
+
+                    Please transfer the total amount of €${orderData.total} to the following account:
+
+                    Account Holder: Minalisa
+                    IBAN: DE89 3704 0044 0532 0130 00
+                    BIC: COBADEFFXXX
+                    Bank: Commerzbank AG
+                    Reference: ${orderData.order_reference}
+
+                    Once we receive your payment, we will process your order.
+
+                    Best regards,
+                    Your Minalisa Team
+
+                    Minalisa
+                    Am grünerpark 20a
+                    90766 Fürth, Germany
+                    Tel: +49 176 87824122
+                    Email: minali0782@gmail.com
+                `;
+            }
+        }
+        
+        function generateAdminEmail(orderData, orderSummary) {
+            return `
+                Neue Bestellung eingegangen!
+
+                Bestellnummer: ${orderData.order_reference}
+                Bestelldatum: ${new Date(orderData.order_date).toLocaleDateString('de-DE')}
+
+                Kundeninformation:
+                ${orderData.customer.first_name} ${orderData.customer.last_name}
+                ${orderData.customer.email}
+                ${orderData.customer.phone}
+
+                Lieferadresse:
+                ${orderData.customer.address}
+                ${orderData.customer.zip} ${orderData.customer.city}
+                ${orderData.customer.country}
+
+                Bestellübersicht:
+                ${orderSummary}
+
+                Zahlungsmethode: ${orderData.payment_method}
+
+                Bitte warten Sie auf die Überweisungsbestätigung des Kunden.
+            `;
+        }
+        
+        // Contact form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const currentLang = document.querySelector('.current-lang').textContent;
+            if (currentLang === 'DE') {
+                alert('Vielen Dank für Ihre Nachricht! Wir werden uns bald bei Ihnen melden.');
+            } else {
+                alert('Thank you for your message! We will get back to you soon.');
+            }
+            this.reset();
+        });
+        
+        document.getElementById('contactFormEn').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            this.reset();
+        });
+        
+        // Initialize
+        updateCart();
+        
+        // Auto-select bank transfer as default payment method
+        document.querySelector('.payment-option').click();
+    </script>
+</body>
+</html>
